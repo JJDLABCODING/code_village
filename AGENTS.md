@@ -23,7 +23,7 @@
 - 기술 스택을 도입하면 실제 디렉터리 구조와 설치·실행·검증 명령을 이 파일에 갱신한다.
 - 코드 변경 후에는 해당 변경에 적합한 검증을 수행하고, 실행하지 못한 검증은 명시한다.
 - 폴더명과 파일명은 모두 영어로 작성한다. 한국어는 문서 내용과 게임 화면 문구에만 쓴다.
-- 디렉터리 구조: `code/blocks_<이름>/`(학생별 블록 조립 코드), `images/backgrounds`, `images/equipment`, `images/characters`, `images/code_blocks`(이미지), `project_description.md`(기획 원문과 진행 기록), `todo.md`(할 일 목록), `story.md`(스토리 초안).
+- 디렉터리 구조: `code/blocks_<이름>/`(학생별 블록 조립 코드), `images/backgrounds`, `images/equipment`, `images/characters`, `images/code_blocks`(이미지), `project_description.md`(기획 원문과 진행 기록), `todo.md`(할 일 목록), `story.md`(스토리 초안), `characters.md`(캐릭터 정의).
 
 ## Coding Style & Naming Conventions
 
