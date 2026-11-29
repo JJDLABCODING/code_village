@@ -3,7 +3,7 @@
 ## 프로젝트 개요
 - 중학생 2명과 코딩 선생님이 함께 만드는 코딩 교육용 마을 성장 게임이다.
 - 원격 저장소: https://github.com/JJDLABCODING/code_village.git
-- 기획의 원문은 `프로젝트설명.md`, 정리된 스토리 초안은 `story.md`에서 관리한다.
+- 기획의 원문은 `project_description.md`, 정리된 스토리 초안은 `story.md`에서 관리한다.
 - 게임은 탑다운 시점이며, 화면 왼쪽은 게임 화면, 오른쪽은 블록 조립 영역으로 구성한다.
 - 플레이어는 방향키와 마우스로 주인공을 조작하고, 주민의 행동은 직업별 블록 코딩으로 지정한다.
 
@@ -11,8 +11,8 @@
 - 사용자에게 설명할 때는 한국어를 기본으로 사용한다.
 - 푸시 전 커밋 제목과 본문을 한국어로 작성하고 변경 내용과 이유를 구체적으로 설명한다.
 - 중요한 사용자 지시와 반복해서 쓸 작업 명령이 생기거나 바뀌면, 작업을 마치기 전에 별도 요청 없이 이 파일(`AGENTS.md`)에 추가하거나 갱신한다. 비밀 정보와 일회성 실행 로그는 기록하지 않는다.
-- 게임 개발 단계나 구현 상태가 달라지면 `프로젝트설명.md`의 게임 개발 진행 상황에 날짜와 변경 내용을 기록한다.
-- 할 일이 생기면 `해야할일목록.md`의 해야 할 일에 추가하고, 완료한 일은 한 일로 옮긴다.
+- 게임 개발 단계나 구현 상태가 달라지면 `project_description.md`의 게임 개발 진행 상황에 날짜와 변경 내용을 기록한다.
+- 할 일이 생기면 `todo.md`의 해야 할 일에 추가하고, 완료한 일은 한 일로 옮긴다.
 - 스토리는 확정된 설정이 아닌 초안이다. 새로운 제안과 확정된 요구사항을 구별한다.
 - 학생들이 이해하고 수정할 수 있도록 작고 명확한 단위로 구현하고 설명한다.
 - 원본 기획 문서를 임의로 덮어쓰지 않는다. 한국어 문서는 UTF-8로 읽고 저장한다.
@@ -22,6 +22,8 @@
 - 블록 연결과 배치 로직은 Python 표준 라이브러리로 구현한다. 블록 조립 화면은 Pygame으로 실행한다. 의존성 설치와 데모 실행 명령은 아래 Pygame 데모 항목을 참고한다. 도구나 명령을 추측해서 기록하지 않는다.
 - 기술 스택을 도입하면 실제 디렉터리 구조와 설치·실행·검증 명령을 이 파일에 갱신한다.
 - 코드 변경 후에는 해당 변경에 적합한 검증을 수행하고, 실행하지 못한 검증은 명시한다.
+- 폴더명과 파일명은 모두 영어로 작성한다. 한국어는 문서 내용과 게임 화면 문구에만 쓴다.
+- 디렉터리 구조: `code/blocks_<이름>/`(학생별 블록 조립 코드), `images/backgrounds`, `images/equipment`, `images/characters`, `images/code_blocks`(이미지), `project_description.md`(기획 원문과 진행 기록), `todo.md`(할 일 목록), `story.md`(스토리 초안).
 
 ## Coding Style & Naming Conventions
 
@@ -33,7 +35,7 @@ Follow the conventions of the chosen language and framework, and use the project
 
 ## Commit & Pull Request Guidelines
 
-Write detailed commit messages in Korean, as requested in `프로젝트설명.md`. State the change and its purpose; for example: `마을 주민의 농사 블록 동작 추가 — 지정된 구역에서 작물을 재배하도록 구현`. Pull requests should summarize the gameplay or tooling change, include test or manual verification results, link related issues when available, and attach screenshots or a short recording for visible UI/gameplay changes.
+Write detailed commit messages in Korean, as requested in `project_description.md`. State the change and its purpose; for example: `마을 주민의 농사 블록 동작 추가 — 지정된 구역에서 작물을 재배하도록 구현`. Pull requests should summarize the gameplay or tooling change, include test or manual verification results, link related issues when available, and attach screenshots or a short recording for visible UI/gameplay changes.
 
 ## Git 작업 명령
 
@@ -46,27 +48,27 @@ Write detailed commit messages in Korean, as requested in `프로젝트설명.md
 
 ## PowerShell에서 문서 읽기
 
-- `Get-Content -LiteralPath '프로젝트설명.md' -Raw -Encoding UTF8`로 한국어 기획 문서를 읽는다.
+- `Get-Content -LiteralPath 'project_description.md' -Raw -Encoding UTF8`로 한국어 기획 문서를 읽는다.
 
 ## 블록 조립
 
-- 블록 조립 규칙은 `코드/블럭_alex/block_rules.md`에 기록한다.
+- 블록 조립 규칙은 `code/blocks_alex/block_rules.md`에 기록한다.
 
-- `python -B -m unittest discover -s "코드/블럭_alex" -v`로 블록 연결과 배치 규칙을 검증한다.
+- `python -B -m unittest discover -s "code/blocks_alex" -v`로 블록 연결과 배치 규칙을 검증한다.
 
 ### Pygame 데모
 
 - 저장소 루트에서 `python -m pip install -r requirements.txt`로 Pygame을 설치한다.
-- `python -B "코드/블럭_alex/block_demo.py"`로 블록 조립 데모를 실행한다.
+- `python -B "code/blocks_alex/block_demo.py"`로 블록 조립 데모를 실행한다.
 - 마우스 왼쪽 버튼으로 블록을 끈다. 빈 곳에 놓으면 따로 배치되고, 색으로 표시된 연결점 가까이에 놓으면 연결된다. R은 예제 초기화, Esc는 이동 취소다.
 
 ### 구재린 Pygame 데모
 
 - Python 3.14에서는 `python -m pip install pygame-ce`로 의존성을 설치한다.
-- `python -B '코드/블럭_재린/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s '코드/블럭_재린' -v`로 검증한다.
+- `python -B 'code/blocks_jaerin/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s 'code/blocks_jaerin' -v`로 검증한다.
 - 빈 조립판에 블록을 끌어 놓는다. 블록 위에 놓으면 바로 아래에 끼워 넣으며, ㄷ자 조건문과 반복문 안에 블록을 넣으면 높이가 늘어난다. 초기화도 실행 취소와 다시 실행이 가능하다.
 
 ### 재연 블록 조립 데모
 
 - Windows에서는 `py -3.12 -m pip install -r requirements.txt`로 Pygame을 설치한다.
-- `py -3.12 -B "코드/블럭_재연/block_demo.py"`로 데모를 실행한다. 블록 종류와 부모를 선택한 뒤 아래, 오른쪽, 들여쓰기 버튼을 눌러 연결한다.
+- `py -3.12 -B "code/blocks_jaeyeon/block_demo.py"`로 데모를 실행한다. 블록 종류와 부모를 선택한 뒤 아래, 오른쪽, 들여쓰기 버튼을 눌러 연결한다.

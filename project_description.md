@@ -76,3 +76,5 @@
 - 구재린의 블록 조립 데모를 `코드/블럭_재린` 폴더에 추가했다. 드래그 연결과 중첩, 실행 취소와 다시 실행을 구현했다.
 - `코드/블럭_임재연/block_rules.py`에 블록 연결 제한과 직사각형 배치 좌표 계산을 구현했다. 같은 폴더의 Pygame 데모에서는 블록 종류와 부모를 선택해 조립할 수 있다.
 - 임재연의 블록 조립 폴더 이름을 `코드/블럭_임재연`에서 `코드/블럭_재연`으로 바꾸고, `AGENTS.md`의 데모 실행 경로를 갱신했다.
+- 폴더명과 파일명을 모두 영어로 바꿨다. `이미지`→`images`(배경→`backgrounds`, 장비→`equipment`, 캐릭터→`characters`, 코드블럭→`code_blocks`), `코드`→`code`(블럭_alex→`blocks_alex`, 블럭_재린→`blocks_jaerin`, 블럭_재연→`blocks_jaeyeon`), `프로젝트설명.md`→`project_description.md`, `해야할일목록.md`→`todo.md`. 코드블럭 이미지는 `01_when_started`, `02_forever`, `03_if_true`, `04_repeat_empty`, `05_wait`, `06_move`, `07_say`, `08_change_variable`로 바꿨다.
+- 캐릭터를 10개로 정리했다. 벌목꾼과 광부를 채집꾼으로, 건축가와 엔지니어를 건축가로 통일했다(`story.md` 참고).
