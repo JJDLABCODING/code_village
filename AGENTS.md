@@ -66,7 +66,7 @@ Write detailed commit messages in Korean, as requested in `프로젝트설명.md
 - `python -B '코드/블럭_재린/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s '코드/블럭_재린' -v`로 검증한다.
 - 빈 조립판에 블록을 끌어 놓는다. 블록 위에 놓으면 바로 아래에 끼워 넣으며, ㄷ자 조건문과 반복문 안에 블록을 넣으면 높이가 늘어난다. 초기화도 실행 취소와 다시 실행이 가능하다.
 
-### 임재연 블록 조립 데모
+### 재연 블록 조립 데모
 
 - Windows에서는 `py -3.12 -m pip install -r requirements.txt`로 Pygame을 설치한다.
-- `py -3.12 -B "코드/블럭_임재연/block_demo.py"`로 데모를 실행한다. 블록 종류와 부모를 선택한 뒤 아래, 오른쪽, 들여쓰기 버튼을 눌러 연결한다.
+- `py -3.12 -B "코드/블럭_재연/block_demo.py"`로 데모를 실행한다. 블록 종류와 부모를 선택한 뒤 아래, 오른쪽, 들여쓰기 버튼을 눌러 연결한다.
