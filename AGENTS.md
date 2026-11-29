@@ -63,5 +63,5 @@ Write detailed commit messages in Korean, as requested in `프로젝트설명.md
 ### 구재린 Pygame 데모
 
 - Python 3.14에서는 `python -m pip install pygame-ce`로 의존성을 설치한다.
-- `python -B '코드/블럭_구재린/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s '코드/블럭_구재린' -v`로 검증한다.
+- `python -B '코드/블럭_재린/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s '코드/블럭_재린' -v`로 검증한다.
 - 빈 조립판에 블록을 끌어 놓는다. 블록 위에 놓으면 바로 아래에 끼워 넣으며, ㄷ자 조건문과 반복문 안에 블록을 넣으면 높이가 늘어난다. 초기화도 실행 취소와 다시 실행이 가능하다.
