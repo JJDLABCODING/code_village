@@ -68,6 +68,12 @@ Write detailed commit messages in Korean, as requested in `project_description.m
 - `python -B 'code/blocks_jaerin/block_demo.py'`로 데모를 실행하고, `python -B -m unittest discover -s 'code/blocks_jaerin' -v`로 검증한다.
 - 빈 조립판에 블록을 끌어 놓는다. 블록 위에 놓으면 바로 아래에 끼워 넣으며, ㄷ자 조건문과 반복문 안에 블록을 넣으면 높이가 늘어난다. 초기화도 실행 취소와 다시 실행이 가능하다.
 
+### 배경 셀 격자 데모
+
+- 배경은 100x100 셀, 한 셀은 50x50px이며 게임 화면(왼쪽)은 9x9셀을 1.6배 확대(셀 80px, 720x720px)해서 보여 주고, 오른쪽에는 `code/blocks_alex`의 블록 조립 화면을 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
+- `python -B "code/game/village_demo.py"`로 실행한다(저장소 루트 기준이 아니라 `code/game`에서 `python -B village_demo.py`). 방향키로 게임 화면을 옮기고, 마우스로 블록을 끌어 조립한다. R은 블록 예제 초기화, Esc는 이동 취소다.
+- `python -B -m unittest discover -s "code/game" -v`로 검증한다.
+
 ### 재연 블록 조립 데모
 
 - Windows에서는 `py -3.12 -m pip install -r requirements.txt`로 Pygame을 설치한다.

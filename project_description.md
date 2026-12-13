@@ -78,3 +78,9 @@
 - 임재연의 블록 조립 폴더 이름을 `코드/블럭_임재연`에서 `코드/블럭_재연`으로 바꾸고, `AGENTS.md`의 데모 실행 경로를 갱신했다.
 - 폴더명과 파일명을 모두 영어로 바꿨다. `이미지`→`images`(배경→`backgrounds`, 장비→`equipment`, 캐릭터→`characters`, 코드블럭→`code_blocks`), `코드`→`code`(블럭_alex→`blocks_alex`, 블럭_재린→`blocks_jaerin`, 블럭_재연→`blocks_jaeyeon`), `프로젝트설명.md`→`project_description.md`, `해야할일목록.md`→`todo.md`. 코드블럭 이미지는 `01_when_started`, `02_forever`, `03_if_true`, `04_repeat_empty`, `05_wait`, `06_move`, `07_say`, `08_change_variable`로 바꿨다.
 - 캐릭터를 10개로 정리했다. 벌목꾼과 광부를 채집꾼으로, 건축가와 엔지니어를 건축가로 통일했다(`story.md` 참고).
+
+### 2026-12-13
+
+- 배경을 셀 단위로 만들기 시작했다. `code/game/world_grid.py`에 100x100 셀(한 셀 50x50px) 배경과 카메라 계산을 구현했다.
+- `code/game/village_demo.py`에서 격자선을 그리고 방향키로 화면을 옮겨 볼 수 있다.
+- 창을 좌우로 나눴다. 왼쪽은 게임 화면(9x9셀을 1.6배 확대, 720x720px), 오른쪽은 `code/blocks_alex`의 블록 조립 화면이다. 배경 그림과 주인공, 블록과 주민 행동의 연동은 아직 하지 않았다.

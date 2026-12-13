@@ -1,0 +1,38 @@
+"""배경 셀 격자의 크기와 카메라(보이는 영역) 계산. 표준 라이브러리만 사용한다."""
+
+MAP_COLUMNS = 100  # 배경 가로 셀 수
+MAP_ROWS = 100  # 배경 세로 셀 수
+CELL_WIDTH = 50  # 한 셀의 가로 픽셀
+CELL_HEIGHT = 50  # 한 셀의 세로 픽셀
+VIEW_COLUMNS = 9  # 게임 화면에 한 번에 보이는 가로 셀 수
+VIEW_ROWS = 9  # 게임 화면에 한 번에 보이는 세로 셀 수
+
+MAP_WIDTH = MAP_COLUMNS * CELL_WIDTH
+MAP_HEIGHT = MAP_ROWS * CELL_HEIGHT
+VIEW_WIDTH = VIEW_COLUMNS * CELL_WIDTH
+VIEW_HEIGHT = VIEW_ROWS * CELL_HEIGHT
+
+
+def clamp_camera(x, y):
+    """카메라(화면 왼쪽 위의 배경 좌표)가 배경 밖으로 나가지 않게 한다."""
+    return (
+        max(0, min(x, MAP_WIDTH - VIEW_WIDTH)),
+        max(0, min(y, MAP_HEIGHT - VIEW_HEIGHT)),
+    )
+
+
+def visible_cell_range(camera_x, camera_y):
+    """화면에 (일부라도) 보이는 셀 범위를 (첫 열, 끝 열, 첫 행, 끝 행)으로 돌려준다. 끝은 포함하지 않는다."""
+    first_column = camera_x // CELL_WIDTH
+    first_row = camera_y // CELL_HEIGHT
+    last_column = min(MAP_COLUMNS, (camera_x + VIEW_WIDTH - 1) // CELL_WIDTH + 1)
+    last_row = min(MAP_ROWS, (camera_y + VIEW_HEIGHT - 1) // CELL_HEIGHT + 1)
+    return first_column, last_column, first_row, last_row
+
+
+def grid_lines(camera_x, camera_y):
+    """화면 안에 그릴 격자선을 화면 좌표로 돌려준다: (세로선 x 목록, 가로선 y 목록)."""
+    first_column, last_column, first_row, last_row = visible_cell_range(camera_x, camera_y)
+    vertical = [column * CELL_WIDTH - camera_x for column in range(first_column, last_column + 1)]
+    horizontal = [row * CELL_HEIGHT - camera_y for row in range(first_row, last_row + 1)]
+    return vertical, horizontal
