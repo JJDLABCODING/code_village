@@ -22,7 +22,7 @@ PANEL_WIDTH = 640  # 블록 조립 화면 너비 (창 너비의 약 42%)
 BLOCK_SCALE = PANEL_WIDTH / BLOCK_PANEL_SIZE[0]  # 원래 1024px 폭의 조립 화면을 줄여서 붙인다
 PANEL_SIZE = (PANEL_WIDTH, round(BLOCK_PANEL_SIZE[1] * BLOCK_SCALE))
 WINDOW_SIZE = (GAME_WIDTH + PANEL_WIDTH, GAME_HEIGHT)
-SCROLL_SPEED = 300  # 초당 이동하는 배경 픽셀
+SCROLL_SPEED = 60  # 초당 이동하는 배경 픽셀
 LINE_COLOR = (0, 0, 0, 45)  # 그림 위에 겹쳐 그리는 반투명 격자선
 TILE_FOLDER = Path(__file__).resolve().parents[2] / "images" / "backgrounds"
 
