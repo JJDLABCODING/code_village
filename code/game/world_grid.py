@@ -4,13 +4,28 @@ MAP_COLUMNS = 100  # 배경 가로 셀 수
 MAP_ROWS = 100  # 배경 세로 셀 수
 CELL_WIDTH = 50  # 한 셀의 가로 픽셀
 CELL_HEIGHT = 50  # 한 셀의 세로 픽셀
-VIEW_COLUMNS = 9  # 게임 화면에 한 번에 보이는 가로 셀 수
-VIEW_ROWS = 9  # 게임 화면에 한 번에 보이는 세로 셀 수
+VIEW_COLUMNS = 11  # 게임 화면에 한 번에 보이는 가로 셀 수 (가운데 셀이 있도록 홀수)
+VIEW_ROWS = 9  # 게임 화면에 한 번에 보이는 세로 셀 수 (홀수)
 
 MAP_WIDTH = MAP_COLUMNS * CELL_WIDTH
 MAP_HEIGHT = MAP_ROWS * CELL_HEIGHT
 VIEW_WIDTH = VIEW_COLUMNS * CELL_WIDTH
 VIEW_HEIGHT = VIEW_ROWS * CELL_HEIGHT
+
+
+def initial_camera():
+    """시작 카메라: 화면 가운데 셀이 맵 가운데 셀 (MAP_COLUMNS // 2, MAP_ROWS // 2)에 오도록 한다."""
+    column = MAP_COLUMNS // 2 - VIEW_COLUMNS // 2
+    row = MAP_ROWS // 2 - VIEW_ROWS // 2
+    return clamp_camera(column * CELL_WIDTH, row * CELL_HEIGHT)
+
+
+def center_cell(camera_x, camera_y):
+    """화면 정중앙에 있는 셀의 (열, 행)을 돌려준다."""
+    return (
+        (camera_x + VIEW_WIDTH // 2) // CELL_WIDTH,
+        (camera_y + VIEW_HEIGHT // 2) // CELL_HEIGHT,
+    )
 
 
 def clamp_camera(x, y):

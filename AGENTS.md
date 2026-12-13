@@ -70,7 +70,7 @@ Write detailed commit messages in Korean, as requested in `project_description.m
 
 ### 배경 셀 격자 데모
 
-- 배경은 100x100 셀, 한 셀은 50x50px이며 게임 화면(왼쪽)은 9x9셀을 1.6배 확대(셀 80px, 720x720px)해서 보여 주고, 오른쪽에는 `code/blocks_alex`의 블록 조립 화면을 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
+- 배경은 100x100 셀, 한 셀은 50x50px이며 창(1520x720)은 왼쪽 게임 화면 약 58%(가운데 셀이 있도록 홀수인 11x9셀을 1.6배 확대, 셀 80px, 880x720px)와 오른쪽 블록 조립 화면 약 42%(640px)로 나눈다. 시작할 때 화면 가운데 셀(노란 테두리)이 맵 가운데 셀 (50, 50)에 온다. 블록 조립 화면은 `code/blocks_alex`의 1024px 폭 화면을 축소해서 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
 - `python -B "code/game/village_demo.py"`로 실행한다(저장소 루트 기준이 아니라 `code/game`에서 `python -B village_demo.py`). 방향키로 게임 화면을 옮기고, 마우스로 블록을 끌어 조립한다. R은 블록 예제 초기화, Esc는 이동 취소다.
 - `python -B -m unittest discover -s "code/game" -v`로 검증한다.
 

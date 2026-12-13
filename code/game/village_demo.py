@@ -13,11 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "blocks_alex"))
 import world_grid as grid  # noqa: E402
 from block_demo import SIZE as BLOCK_PANEL_SIZE, BlockDemo  # noqa: E402
 
-ZOOM = 1.6  # 게임 화면 확대 배율. 한 셀이 화면에서 50 * 1.6 = 80px로 보이고, 9x9셀이 720x720px에 꼭 맞는다.
-GAME_WIDTH = round(grid.VIEW_WIDTH * ZOOM)
-GAME_HEIGHT = round(grid.VIEW_HEIGHT * ZOOM)
-PANEL_WIDTH, PANEL_HEIGHT = BLOCK_PANEL_SIZE
-WINDOW_SIZE = (GAME_WIDTH + PANEL_WIDTH, max(GAME_HEIGHT, PANEL_HEIGHT))
+ZOOM = 1.6  # 게임 화면 확대 배율. 한 셀이 화면에서 50 * 1.6 = 80px로 보인다.
+GAME_WIDTH = round(grid.VIEW_WIDTH * ZOOM)  # 11셀 = 880px (창 너비의 약 58%)
+GAME_HEIGHT = round(grid.VIEW_HEIGHT * ZOOM)  # 9셀 = 720px
+PANEL_WIDTH = 640  # 블록 조립 화면 너비 (창 너비의 약 42%)
+BLOCK_SCALE = PANEL_WIDTH / BLOCK_PANEL_SIZE[0]  # 원래 1024px 폭의 조립 화면을 줄여서 붙인다
+PANEL_SIZE = (PANEL_WIDTH, round(BLOCK_PANEL_SIZE[1] * BLOCK_SCALE))
+WINDOW_SIZE = (GAME_WIDTH + PANEL_WIDTH, GAME_HEIGHT)
 SCROLL_SPEED = 300  # 초당 이동하는 배경 픽셀
 BACKGROUND_COLOR = (96, 148, 72)
 LINE_COLOR = (60, 100, 48)
@@ -30,8 +32,12 @@ def draw_game_view(surface, camera_x, camera_y, font):
         pygame.draw.line(surface, LINE_COLOR, (round(x * ZOOM), 0), (round(x * ZOOM), GAME_HEIGHT), 2)
     for y in horizontal:
         pygame.draw.line(surface, LINE_COLOR, (0, round(y * ZOOM)), (GAME_WIDTH, round(y * ZOOM)), 2)
-    first_column, _, first_row, _ = grid.visible_cell_range(camera_x, camera_y)
-    label = font.render(f"({first_column}, {first_row})", True, (255, 255, 255))
+    column, row = grid.center_cell(camera_x, camera_y)  # 화면 가운데 셀을 노란 테두리로 표시
+    left = round((column * grid.CELL_WIDTH - camera_x) * ZOOM)
+    top = round((row * grid.CELL_HEIGHT - camera_y) * ZOOM)
+    cell = pygame.Rect(left, top, round(grid.CELL_WIDTH * ZOOM), round(grid.CELL_HEIGHT * ZOOM))
+    pygame.draw.rect(surface, (255, 220, 137), cell, 3)
+    label = font.render(f"가운데 셀 ({column}, {row})", True, (255, 255, 255))
     surface.blit(label, (8, 8))
 
 
@@ -46,10 +52,11 @@ def main():
     block_view = pygame.Surface(BLOCK_PANEL_SIZE)
     blocks = BlockDemo()
     clock = pygame.time.Clock()
-    camera_x = camera_y = 0.0
+    camera_x, camera_y = grid.initial_camera()
 
     def to_panel(position):
-        return position[0] - GAME_WIDTH, position[1]
+        # 화면 좌표를 줄이기 전 조립 화면의 좌표로 되돌린다.
+        return round((position[0] - GAME_WIDTH) / BLOCK_SCALE), round(position[1] / BLOCK_SCALE)
 
     running = True
     while running:
@@ -81,7 +88,7 @@ def main():
         blocks.draw(block_view, font, title_font)
         screen.fill((18, 25, 39))
         screen.blit(game_view, (0, 0))
-        screen.blit(block_view, (GAME_WIDTH, 0))
+        screen.blit(pygame.transform.smoothscale(block_view, PANEL_SIZE), (GAME_WIDTH, 0))
         pygame.display.flip()
     pygame.quit()
 
