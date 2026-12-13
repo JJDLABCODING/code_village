@@ -1,6 +1,6 @@
-"""스테이지 1(산속 마을) 배경 타일을 그려서 images/backgrounds/stage1/ 에 저장한다.
+"""여러 스테이지에서 함께 쓰는 배경 타일(산속 마을 느낌)을 그려서 images/backgrounds/ 아래 종류별 폴더에 저장한다.
 
-실행: python -B code/tile_art/generate_stage1_tiles.py   (Pillow 필요: python -m pip install pillow)
+실행: python -B code/tile_art/generate_background_tiles.py   (Pillow 필요: python -m pip install pillow)
 
 - 한 셀은 100x100px이다. 25x25칸의 '큰 픽셀'로 그린 뒤 4배로 키워서 도트 느낌을 낸다.
 - 같은 시드(SEED)를 쓰므로 다시 실행해도 같은 그림이 나온다. 그림을 바꾸고 싶으면 SEED나 색을 바꾼다.
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code" / "game"))
 from autotile import EAST, NORTH, SOUTH, WEST, autotile_name, neighbor_mask  # noqa: E402
 
-OUT = ROOT / "images" / "backgrounds" / "stage1"
+OUT = ROOT / "images" / "backgrounds"
 ART = 25  # 한 셀의 가로세로 '큰 픽셀' 수
 SCALE = 4  # 큰 픽셀 하나의 실제 픽셀 수 (25 * 4 = 100px)
 SEED = 1
@@ -412,7 +412,7 @@ def load(folder, name):
 
 
 def build_preview():
-    """모든 타일이 어울리는지 보는 16x11셀 샘플 마을 그림(preview.png)."""
+    """모든 타일이 어울리는지 보는 16x11셀 샘플 마을 그림(tile_preview.png)."""
     rng = random.Random(SEED + 1)
     columns, rows = 16, 11
     road = {(x, 6) for x in range(columns)} | {(4, y) for y in range(6, rows)} | {(11, y) for y in range(0, 7)}
@@ -449,7 +449,7 @@ def build_preview():
     for folder, name, column, row in sorted(objects, key=lambda item: item[3]):
         sprite = load(folder, name)
         canvas.alpha_composite(sprite, (column * 100, row * 100 + 100 - sprite.height if sprite.height > 100 else row * 100))
-    canvas.save(OUT / "preview.png")
+    canvas.save(OUT / "tile_preview.png")
 
 
 if __name__ == "__main__":
