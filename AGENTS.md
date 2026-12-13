@@ -70,9 +70,17 @@ Write detailed commit messages in Korean, as requested in `project_description.m
 
 ### 배경 셀 격자 데모
 
-- 배경은 100x100 셀, 한 셀은 50x50px이며 창(1520x720)은 왼쪽 게임 화면 약 58%(가운데 셀이 있도록 홀수인 11x9셀을 1.6배 확대, 셀 80px, 880x720px)와 오른쪽 블록 조립 화면 약 42%(640px)로 나눈다. 시작할 때 화면 가운데 셀(노란 테두리)이 맵 가운데 셀 (50, 50)에 온다. 블록 조립 화면은 `code/blocks_alex`의 1024px 폭 화면을 축소해서 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
+- 배경은 100x100 셀, 한 셀은 50x50px이며 창(1520x720)은 왼쪽 게임 화면 약 58%(가운데 셀이 있도록 홀수인 11x9셀을 1.6배 확대, 셀 80px, 880x720px)와 오른쪽 블록 조립 화면 약 42%(640px)로 나눈다. 시작할 때 화면 가운데 셀(노란 테두리)이 맵 가운데 셀 (50, 50)에 온다. 논밭 그림 `images/backgrounds/field_tile.png`(200x200px, 원본 `non_bat.png`에서 밭만 잘라 정사각형으로 맞춤) 한 장이 2x2셀(`village_demo.py`의 `FIELD_SPAN`)을 차지하도록 깔고, 그 위에 셀 단위 반투명 격자선을 그린다. 블록 조립 화면은 `code/blocks_alex`의 1024px 폭 화면을 축소해서 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
 - `python -B "code/game/village_demo.py"`로 실행한다(저장소 루트 기준이 아니라 `code/game`에서 `python -B village_demo.py`). 방향키로 게임 화면을 옮기고, 마우스로 블록을 끌어 조립한다. R은 블록 예제 초기화, Esc는 이동 취소다.
 - `python -B -m unittest discover -s "code/game" -v`로 검증한다.
+
+### 스테이지 1 배경 타일
+
+- 타일 그림은 `images/backgrounds/stage1/`에 있다(`ground`, `grass`, `rocks`, `water`, `roads`, `trees`, 전체 모습은 `preview.png`). 한 셀은 100x100px이고 도트(25x25칸을 4배)로 그렸다.
+- 나무 파일 이름의 `1x1`, `1x2`, `2x2`, `2x3`은 가로 x 세로 셀 수(1, 2, 4, 6셀)이고 배경이 투명하다. 바닥 위에 겹쳐 그린다.
+- 길(`roads/road_NN.png`)과 강(`water/river_NN.png`)은 이웃 연결 번호 NN(0~15)마다 한 장씩 있다. 위=1, 오른쪽=2, 아래=4, 왼쪽=8을 더한 값이며 `code/game/autotile.py`의 `neighbor_mask`가 계산한다. 길이 강을 건너는 셀은 `bridge_vertical.png`, `bridge_horizontal.png`를 쓴다.
+- 그림을 다시 만들 때는 `python -m pip install pillow` 후 `python -B code/tile_art/generate_stage1_tiles.py`를 실행한다(저장소 루트 기준). 색과 모양은 이 스크립트에서 바꾼다.
+- 연결 번호 규칙은 `code/game`에서 `python -B -m unittest discover -s . -v`로 검증한다.
 
 ### 재연 블록 조립 데모
 
