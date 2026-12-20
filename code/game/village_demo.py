@@ -1,7 +1,7 @@
 """코드빌리지 데모: 왼쪽은 스테이지 1(산속 마을) 게임 화면, 오른쪽은 블록 조립 화면.
 
-방향키로 게임 화면을 옮기고, 마우스로 블록을 끌어 조립한다. G는 격자선 켜기/끄기,
-R은 블록 예제 초기화, Esc는 이동 취소다.
+W/A/S/D(상/좌/하/우)로 주인공을 움직이면 화면이 주인공을 따라간다. 마우스로 블록을 끌어 조립한다.
+G는 격자선 켜기/끄기, R은 블록 예제 초기화, Esc는 이동 취소다.
 """
 import sys
 from pathlib import Path
@@ -22,7 +22,11 @@ PANEL_WIDTH = 640  # 블록 조립 화면 너비 (창 너비의 약 42%)
 BLOCK_SCALE = PANEL_WIDTH / BLOCK_PANEL_SIZE[0]  # 원래 1024px 폭의 조립 화면을 줄여서 붙인다
 PANEL_SIZE = (PANEL_WIDTH, round(BLOCK_PANEL_SIZE[1] * BLOCK_SCALE))
 WINDOW_SIZE = (GAME_WIDTH + PANEL_WIDTH, GAME_HEIGHT)
-SCROLL_SPEED = 60  # 초당 이동하는 배경 픽셀
+HERO_SPEED = 120  # 주인공이 초당 걷는 맵 픽셀
+HERO_AREA_CELLS = (1, 1)  # 주인공이 차지하는 영역: 가로 1셀 x 세로 1셀
+HERO_FOLDER = Path(__file__).resolve().parents[2] / "images" / "characters" / "hero"
+# 방향별 걷기 그림(가로로 이어 붙인 50x50 프레임)과 초당 프레임 수. 왼쪽은 오른쪽 그림을 뒤집어 쓴다.
+HERO_SHEETS = {"down": ("hero_front_walk.png", 12), "up": ("hero_rear_walk.png", 12), "side": ("hero_side_walk.png", 6)}
 LINE_COLOR = (0, 0, 0, 45)  # 그림 위에 겹쳐 그리는 반투명 격자선
 TILE_FOLDER = Path(__file__).resolve().parents[2] / "images" / "backgrounds"
 
@@ -42,11 +46,69 @@ class TileImages:
         return self.cache[key]
 
 
+class Hero:
+    """1x1 셀 영역을 차지하는 주인공. W/A/S/D로 움직이고 방향에 맞는 걷기 그림을 재생한다."""
+
+    def __init__(self):
+        self.width = grid.CELL_WIDTH * HERO_AREA_CELLS[0]
+        self.height = grid.CELL_HEIGHT * HERO_AREA_CELLS[1]
+        # 시작 위치: 맵 가운데 셀 (50, 50)이 영역 가운데에 오도록 한다.
+        self.x = (grid.MAP_COLUMNS // 2) * grid.CELL_WIDTH + grid.CELL_WIDTH / 2 - self.width / 2
+        self.y = (grid.MAP_ROWS // 2) * grid.CELL_HEIGHT
+        self.facing = "down"
+        self.timer = 0.0  # 걷는 동안 흐른 시간
+        self.moving = False
+        size = round(self.height * ZOOM)  # 영역 높이에 맞춰 도트를 확대 (비율 유지)
+        self.frames = {}
+        for name, (file, fps) in HERO_SHEETS.items():
+            sheet = pygame.image.load(HERO_FOLDER / file).convert_alpha()
+            count = sheet.get_width() // sheet.get_height()
+            cut = [sheet.subsurface((i * sheet.get_height(), 0, sheet.get_height(), sheet.get_height())) for i in range(count)]
+            self.frames[name] = [pygame.transform.scale(f, (size, size)) for f in cut]
+        self.right_facing = True
+
+    def update(self, keys, seconds):
+        dx = keys[pygame.K_d] - keys[pygame.K_a]
+        dy = keys[pygame.K_s] - keys[pygame.K_w]
+        self.moving = bool(dx or dy)
+        if not self.moving:
+            self.timer = 0.0
+            return
+        if dx:
+            self.facing, self.right_facing = "side", dx > 0
+        else:
+            self.facing = "down" if dy > 0 else "up"
+        length = (dx * dx + dy * dy) ** 0.5  # 대각선도 같은 속도로 걷게 한다
+        self.x += dx / length * HERO_SPEED * seconds
+        self.y += dy / length * HERO_SPEED * seconds
+        self.x = min(max(self.x, 0), grid.MAP_WIDTH - self.width)
+        self.y = min(max(self.y, 0), grid.MAP_HEIGHT - self.height)
+        self.timer += seconds
+
+    def center(self):
+        return self.x + self.width / 2, self.y + self.height / 2
+
+    def image(self):
+        frames = self.frames[self.facing]
+        fps = HERO_SHEETS[self.facing][1]
+        frame = frames[int(self.timer * fps) % len(frames)] if self.moving else frames[0]
+        if self.facing == "side" and not self.right_facing:
+            frame = pygame.transform.flip(frame, True, False)
+        return frame
+
+    def draw(self, surface, camera_x, camera_y):
+        left = round((self.x - camera_x) * ZOOM)
+        top = round((self.y - camera_y) * ZOOM)
+        area = pygame.Rect(left, top, round(self.width * ZOOM), round(self.height * ZOOM))
+        image = self.image()
+        surface.blit(image, (area.centerx - image.get_width() // 2, area.top))
+
+
 def screen_position(column, row, camera_x, camera_y):
     return round((column * grid.CELL_WIDTH - camera_x) * ZOOM), round((row * grid.CELL_HEIGHT - camera_y) * ZOOM)
 
 
-def draw_game_view(surface, camera_x, camera_y, font, stage, images, show_grid=True):
+def draw_game_view(surface, camera_x, camera_y, font, stage, images, hero, show_grid=True):
     first_column, last_column, first_row, last_row = grid.visible_cell_range(camera_x, camera_y)
     for row in range(first_row, last_row):
         for column in range(first_column, last_column):
@@ -56,6 +118,7 @@ def draw_game_view(surface, camera_x, camera_y, font, stage, images, show_grid=T
                 and item.row < last_row and item.row + item.height > first_row):
             image = images.get(item.image, item.width, item.height)
             surface.blit(image, screen_position(item.column, item.row, camera_x, camera_y))
+    hero.draw(surface, camera_x, camera_y)
     if show_grid:
         lines = pygame.Surface((GAME_WIDTH, GAME_HEIGHT), pygame.SRCALPHA)
         vertical, horizontal = grid.grid_lines(camera_x, camera_y)
@@ -64,14 +127,6 @@ def draw_game_view(surface, camera_x, camera_y, font, stage, images, show_grid=T
         for y in horizontal:
             pygame.draw.line(lines, LINE_COLOR, (0, round(y * ZOOM)), (GAME_WIDTH, round(y * ZOOM)), 2)
         surface.blit(lines, (0, 0))
-    column, row = grid.center_cell(camera_x, camera_y)  # 화면 가운데 셀을 노란 테두리로 표시
-    left = round((column * grid.CELL_WIDTH - camera_x) * ZOOM)
-    top = round((row * grid.CELL_HEIGHT - camera_y) * ZOOM)
-    cell = pygame.Rect(left, top, round(grid.CELL_WIDTH * ZOOM), round(grid.CELL_HEIGHT * ZOOM))
-    pygame.draw.rect(surface, (255, 220, 137), cell, 3)
-    label = font.render(f"가운데 셀 ({column}, {row})", True, (255, 255, 255))
-    pygame.draw.rect(surface, (0, 0, 0), (4, 4, label.get_width() + 8, label.get_height() + 4))  # 글자 뒤 검은 판
-    surface.blit(label, (8, 6))
 
 
 def main():
@@ -83,12 +138,12 @@ def main():
     title_font = pygame.font.Font(font_path, 34)
     stage = build_stage1_map(grid.MAP_COLUMNS, grid.MAP_ROWS)
     images = TileImages()
+    hero = Hero()
     show_grid = True
     game_view = pygame.Surface((GAME_WIDTH, GAME_HEIGHT))
     block_view = pygame.Surface(BLOCK_PANEL_SIZE)
     blocks = BlockDemo()
     clock = pygame.time.Clock()
-    camera_x, camera_y = grid.initial_camera()
 
     def to_panel(position):
         # 화면 좌표를 줄이기 전 조립 화면의 좌표로 되돌린다.
@@ -118,11 +173,11 @@ def main():
                     show_grid = not show_grid
 
         keys = pygame.key.get_pressed()
-        camera_x += (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]) * SCROLL_SPEED * seconds
-        camera_y += (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * SCROLL_SPEED * seconds
-        camera_x, camera_y = grid.clamp_camera(camera_x, camera_y)
+        hero.update(keys, seconds)
+        hero_x, hero_y = hero.center()  # 화면은 주인공을 가운데에 두고 따라간다
+        camera_x, camera_y = grid.clamp_camera(hero_x - grid.VIEW_WIDTH / 2, hero_y - grid.VIEW_HEIGHT / 2)
 
-        draw_game_view(game_view, int(camera_x), int(camera_y), font, stage, images, show_grid)
+        draw_game_view(game_view, int(camera_x), int(camera_y), font, stage, images, hero, show_grid)
         blocks.draw(block_view, font, title_font)
         screen.fill((18, 25, 39))
         screen.blit(game_view, (0, 0))

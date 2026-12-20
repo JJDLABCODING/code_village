@@ -71,7 +71,7 @@ Write detailed commit messages in Korean, as requested in `project_description.m
 ### 배경 셀 격자 데모
 
 - 배경은 100x100 셀, 한 셀은 50x50px이며 창(1520x720)은 왼쪽 게임 화면 약 58%(가운데 셀이 있도록 홀수인 11x9셀을 1.6배 확대, 셀 80px, 880x720px)와 오른쪽 블록 조립 화면 약 42%(640px)로 나눈다. 시작할 때 화면 가운데 셀(노란 테두리)이 맵 가운데 셀 (50, 50)에 온다. 바닥과 나무, 바위, 길, 강은 `code/game/stage1_map.py`의 `build_stage1_map()`이 만든 스테이지 1 맵(같은 seed면 같은 맵)을 `images/backgrounds/` 타일로 그린다. 가운데 (50, 50) 둘레는 나무와 길이 없는 빈 광장이고, 길은 구불구불한 짧은 가닥이 끊겼다 이어지며 하나만 다리로 강을 건넌다. G로 격자선을 켜고 끈다. 블록 조립 화면은 `code/blocks_alex`의 1024px 폭 화면을 축소해서 붙인다. 값은 `code/game/world_grid.py`와 `village_demo.py` 상단 상수에서 바꾼다.
-- `python -B "code/game/village_demo.py"`로 실행한다(저장소 루트 기준이 아니라 `code/game`에서 `python -B village_demo.py`). 방향키로 게임 화면을 옮기고, 마우스로 블록을 끌어 조립한다. R은 블록 예제 초기화, Esc는 이동 취소다.
+- `python -B "code/game/village_demo.py"`로 실행한다(저장소 루트 기준이 아니라 `code/game`에서 `python -B village_demo.py`). W/A/S/D(상/좌/하/우)로 1x1 셀 영역의 주인공을 움직이면 화면이 따라간다(그림은 `images/characters/hero/`의 정면·후면·측면 걷기 시트, 왼쪽은 측면을 뒤집어 사용). 마우스로 블록을 끌어 조립한다. G는 격자선을 켜고 끈다. R은 블록 예제 초기화, Esc는 이동 취소다.
 - `python -B -m unittest discover -s "code/game" -v`로 검증한다(맵 생성 규칙 포함).
 
 ### 배경 타일 (여러 스테이지 공용)
