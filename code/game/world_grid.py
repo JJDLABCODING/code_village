@@ -51,3 +51,20 @@ def grid_lines(camera_x, camera_y):
     vertical = [column * CELL_WIDTH - camera_x for column in range(first_column, last_column + 1)]
     horizontal = [row * CELL_HEIGHT - camera_y for row in range(first_row, last_row + 1)]
     return vertical, horizontal
+
+
+def hits_blocked_cell(x, y, width, height, blocked, rects=None):
+    """맵 좌표의 사각형(x, y, width, height)이 막힌 셀 (열, 행)이나 막힌 사각형과 겹치는지 알려준다.
+
+    rects는 {셀: [(x, y, 가로, 세로), ...]} 모양이며, 나무 줄기처럼 셀의 일부만 막는 곳에 쓴다.
+    """
+    first_column, last_column = int(x // CELL_WIDTH), int((x + width - 1e-6) // CELL_WIDTH)
+    first_row, last_row = int(y // CELL_HEIGHT), int((y + height - 1e-6) // CELL_HEIGHT)
+    for column in range(first_column, last_column + 1):
+        for row in range(first_row, last_row + 1):
+            if (column, row) in blocked:
+                return True
+            for left, top, rect_width, rect_height in (rects or {}).get((column, row), ()):
+                if x < left + rect_width and left < x + width and y < top + rect_height and top < y + height:
+                    return True
+    return False

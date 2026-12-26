@@ -92,5 +92,32 @@ class Stage1MapTest(unittest.TestCase):
         self.assertGreater(edge / 6400, middle / 1600 * 2)
 
 
+    def test_rocks_walls_and_river_block_but_bridge_and_plaza_do_not(self):
+        stage = stage_map.build_stage1_map()
+        blocked = stage.blocked_cells()
+        rocks = [item for item in stage.objects if item.image.startswith("rocks/rock_large")]
+        self.assertTrue(rocks)
+        self.assertTrue(rocks[0].cells() <= blocked)
+        self.assertTrue(stage.walls <= blocked)
+        self.assertTrue((stage.river - stage.roads) <= blocked)
+        self.assertFalse((stage.river & stage.roads) & blocked)
+        self.assertFalse(stage.plaza & blocked)
+
+    def test_tree_blocks_only_its_trunk_not_its_branches(self):
+        tree = stage_map.MapObject("trees/tree_pine_1x2.png", 10, 20, 1, 2)
+        stage = stage_map.Stage1Map(100, 100, [], [tree])
+        self.assertEqual(stage.blocked_cells(), set())  # 나무 칸 전체를 막지 않는다
+        trunks = stage.trunk_rects()
+        self.assertEqual(list(trunks), [(10, 21)])  # 줄기는 맨 아래 칸에만 있다
+        left, top, width, height = trunks[(10, 21)][0]
+        self.assertEqual(left + width / 2, 10 * 50 + 25)  # 나무 가운데
+
+    def test_wide_tree_trunk_is_at_the_middle_of_its_width(self):
+        tree = stage_map.MapObject("trees/tree_pine_2x2.png", 10, 20, 2, 2)
+        stage = stage_map.Stage1Map(100, 100, [], [tree])
+        left, _, width, _ = next(iter(stage.trunk_rects().values()))[0]
+        self.assertEqual(left + width / 2, 11 * 50)
+
+
 if __name__ == "__main__":
     unittest.main()

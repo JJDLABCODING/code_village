@@ -13,6 +13,10 @@ from autotile import EAST, NORTH, SOUTH, WEST, autotile_name, neighbor_mask
 TREE_SIZES = ((1, 1), (1, 2), (2, 2), (2, 3))  # (가로 셀, 세로 셀) = 1, 2, 4, 6셀
 PLAZA_HALF_WIDTH = 6  # 가운데 광장(나무와 바위를 두지 않는 곳)의 반지름
 PLAZA_HALF_HEIGHT = 5
+CELL_PIXELS = 50  # 한 셀의 맵 픽셀 (world_grid.CELL_WIDTH와 같다)
+TRUNK_WIDTH = 16  # 나무 줄기 충돌 상자의 가로 (줄기는 나무 그림 가운데 아래에 있다)
+TRUNK_HEIGHT = 24
+TRUNK_BOTTOM = 6  # 나무 맨 아래에서 줄기 상자까지 띄우는 거리
 LAYER_GROUND_DECORATION = 0  # 풀포기, 꽃: 바닥 바로 위
 LAYER_STANDING = 1  # 나무, 바위: 아래쪽 줄이 큰 것부터 나중에 그린다
 
@@ -25,6 +29,9 @@ class MapObject:
     width: int  # 차지하는 가로 셀 수
     height: int
     layer: int = LAYER_STANDING
+
+    def is_tree(self):
+        return self.image.startswith("trees/")
 
     def cells(self):
         return {(self.column + dc, self.row + dr) for dc in range(self.width) for dr in range(self.height)}
@@ -41,6 +48,25 @@ class Stage1Map:
     walls: set = field(default_factory=set)
     grass: set = field(default_factory=set)
     plaza: set = field(default_factory=set)
+
+    def blocked_cells(self):
+        """주인공이 지나갈 수 없는 셀: 바위, 산(바위벽), 다리가 아닌 강. 나무는 줄기만 막으므로 여기에 넣지 않는다."""
+        rocks = set().union(*(item.cells() for item in self.objects if item.layer == LAYER_STANDING and not item.is_tree()))
+        return rocks | self.walls | (self.river - self.roads)
+
+    def trunk_rects(self):
+        """나무 줄기만 막는다. 가지 부분은 지나갈 수 있다. {셀: [(x, y, 가로, 세로), ...]} (맵 픽셀)."""
+        rects = {}
+        for item in self.objects:
+            if not item.is_tree():
+                continue
+            center_x = (item.column + item.width / 2) * CELL_PIXELS
+            bottom = (item.row + item.height) * CELL_PIXELS
+            rect = (center_x - TRUNK_WIDTH / 2, bottom - TRUNK_BOTTOM - TRUNK_HEIGHT, TRUNK_WIDTH, TRUNK_HEIGHT)
+            for column in range(int(rect[0] // CELL_PIXELS), int((rect[0] + rect[2]) // CELL_PIXELS) + 1):
+                for row in range(int(rect[1] // CELL_PIXELS), int((rect[1] + rect[3]) // CELL_PIXELS) + 1):
+                    rects.setdefault((column, row), []).append(rect)
+        return rects
 
 
 def _thickness(length, rng, low=3, high=7):

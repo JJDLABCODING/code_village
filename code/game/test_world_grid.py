@@ -37,5 +37,18 @@ class WorldGridTest(unittest.TestCase):
         self.assertEqual(vertical[:3], [-25, 25, 75])
 
 
+    def test_rectangle_hits_only_the_blocked_cell_it_overlaps(self):
+        blocked = {(2, 1)}
+        self.assertTrue(grid.hits_blocked_cell(100, 50, 10, 10, blocked))
+        self.assertTrue(grid.hits_blocked_cell(95, 45, 10, 10, blocked))
+        self.assertFalse(grid.hits_blocked_cell(50, 50, 50, 50, blocked))  # 셀 (1, 1)에 딱 맞음
+
+
+    def test_rectangle_hits_a_partial_cell_obstacle_only_where_it_is(self):
+        rects = {(1, 1): [(70, 60, 16, 24)]}
+        self.assertTrue(grid.hits_blocked_cell(80, 70, 10, 10, set(), rects))
+        self.assertFalse(grid.hits_blocked_cell(50, 50, 10, 10, set(), rects))  # 같은 셀이어도 줄기 밖
+
+
 if __name__ == "__main__":
     unittest.main()
